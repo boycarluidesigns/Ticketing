@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Cup 2026 Tickets - Independent Marketplace</title>
+    
+    <!-- Favicon -->
+<link rel="icon" type="image/png" href="https://assets.football-logos.cc/logos/tournaments/512x512/fifa-world-cup-2026.9737ad74.png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Custom Styles - Integrated */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        #cart-sidebar.open {
+            transform: translateX(0) !important;
+        }
+
+        #checkout-modal.open {
+            display: flex !important;
+        }
+
+        .payment-method.selected {
+            background-color: #eff6ff !important;
+            border-color: #3b82f6 !important;
+            border-width: 2px;
+        }
+
+        .payment-method.selected .payment-check {
+            display: inline-block !important;
+        }
+
+        .category-btn.active {
+            background-color: #2563eb !important;
+            color: white !important;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .toast.success { background-color: #10b981; color: white; }
+        .toast.error { background-color: #ef4444; color: white; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        .toast.removing { animation: slideOut 0.3s ease-in; }
+
+        .ticket-card {
+            transition: all 0.3s ease;
+        }
+        .ticket-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-cart { padding: 3rem 2rem; text-align: center; }
+        #mobile-menu.show { display: flex !important; }
+
+        @media (max-width: 768px) { .container { padding-left: 1rem; padding-right: 1rem; } }
+
+        button { transition: all 0.2s ease; }
+        button:active { transform: scale(0.98); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        .payment-address {
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            background-color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            50%, 100% { left: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-900 to-purple-900 text-white sticky top-0 z-40 shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+    <div class="w-12 h-12 flex-shrink-0">
+        <img 
+            src="https://assets.football-logos.cc/logos/tournaments/512x512/fifa-world-cup-2026.9737ad74.png" 
+            alt="World Cup 2026 Logo"
+            class="w-12 h-12 object-contain"
+        >
+    </div>
+
+    <div class="leading-tight">
+        <h1 class="text-xl md:text-2xl font-bold">World Cup Tickets 2026</h1>
+        <p class="text-xs text-blue-200">Independent Secondary Marketplace</p>
+    </div>
+</div>
+
+                <nav class="hidden md:flex items-center gap-6">
+                    <a href="#matches" class="hover:text-blue-200 transition">Matches</a>
+                    <a href="#payment" class="hover:text-blue-200 transition">Payment</a>
+                    <a href="#contact" class="hover:text-blue-200 transition">Contact</a>
+                    <button id="auth-button" onclick="openAuthModal('login')" class="hover:text-blue-200 transition flex items-center gap-2">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                        <span id="auth-button-label">Login</span>
+                    </button>
+                    <span id="welcome-message" class="hidden text-sm text-blue-100"></span>
+                    <button onclick="toggleCart()" class="relative hover:text-blue-200 transition">
+                        <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                        <span id="cart-count" class="hidden absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                </nav>
+
+                <button class="md:hidden" onclick="toggleMobileMenu()">
+                    <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+                    <i data-lucide="x" id="close-icon" class="w-6 h-6 hidden"></i>
+                </button>
+            </div>
+
+            <nav id="mobile-menu" class="md:hidden mt-4 flex-col gap-3 pb-4 hidden">
+                <a href="#matches" class="hover:text-blue-200 transition">Matches</a>
+                <a href="#payment" class="hover:text-blue-200 transition">Payment</a>
+                <a href="#contact" class="hover:text-blue-200 transition">Contact</a>
+                <button id="mobile-auth-button" onclick="openAuthModal('login'); toggleMobileMenu();" class="hover:text-blue-200 transition text-left">Login</button>
+                <button onclick="toggleCart(); toggleMobileMenu();" class="flex items-center gap-2 hover:text-blue-200 transition text-left">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span>Cart (<span id="mobile-cart-count">0</span>)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <div class="relative h-[500px] overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1549923015-badf41b04831?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080" alt="World Cup Stadium" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 to-black/40">
+            <div class="container mx-auto px-4 h-full flex flex-col justify-center">
+                <div class="max-w-2xl">
+                    <div class="inline-block bg-blue-600 text-white px-4 py-2 rounded-full mb-4 text-sm font-bold">🌟 INDEPENDENT MARKETPLACE</div>
+                    <h2 class="text-4xl md:text-6xl font-bold text-white mb-4">World Cup 2026 Tickets</h2>
+                    <p class="text-xl md:text-2xl text-white mb-2">Official Tournament - USA, Canada & Mexico</p>
+                    <p class="text-lg text-gray-300 mb-6">Secondary Market - Compare Prices</p>
+                    <p class="text-lg text-gray-200 mb-8">Browse available tickets with flexible payment options</p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#matches"><button class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition">Browse Tickets</button></a>
+                        <a href="#contact"><button class="bg-white hover:bg-gray-100 text-gray-900 px-8 py-4 rounded-lg font-bold text-lg transition">Contact Us</button></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center"><div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="search" class="w-8 h-8 text-blue-600"></i></div><h3 class="text-xl font-bold mb-2">Compare Prices</h3><p class="text-gray-600">Browse marketplace listings from multiple sellers</p></div>
+                <div class="text-center"><div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="lock" class="w-8 h-8 text-blue-600"></i></div><h3 class="text-xl font-bold mb-2">Secure Transfer</h3><p class="text-gray-600">Verified tickets credentials and protected transactions</p></div>
+                <div class="text-center"><div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="credit-card" class="w-8 h-8 text-blue-600"></i></div><h3 class="text-xl font-bold mb-2">Flexible Payments</h3><p class="text-gray-600">Multiple secure payment methods supported</p></div>
+                <div class="text-center"><div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="info" class="w-8 h-8 text-blue-600"></i></div><h3 class="text-xl font-bold mb-2">Buyer Support</h3><p class="text-gray-600">Available via WhatsApp and Email for inquiries</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Matches Section - Full Group Stage A to L -->
+    <section id="matches" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">World Cup 2026 Group Stage Matches</h2>
+                <p class="text-gray-600 text-lg mb-4">All 12 Groups (A to L) | 48 Teams | 72 Matches</p>
+                <p class="text-sm text-gray-500 mb-8">Independent marketplace. Prices vary by seller.</p>
+                <div id="category-filters" class="flex flex-wrap justify-center gap-3">
+                    <button onclick="filterCategory('All')" class="category-btn active px-6 py-2 rounded-full font-semibold transition bg-blue-600 text-white">All Groups</button>
+                    <button onclick="filterCategory('Group A')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group A</button>
+                    <button onclick="filterCategory('Group B')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group B</button>
+                    <button onclick="filterCategory('Group C')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group C</button>
+                    <button onclick="filterCategory('Group D')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group D</button>
+                    <button onclick="filterCategory('Group E')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group E</button>
+                    <button onclick="filterCategory('Group F')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group F</button>
+                    <button onclick="filterCategory('Group G')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group G</button>
+                    <button onclick="filterCategory('Group H')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group H</button>
+                    <button onclick="filterCategory('Group I')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group I</button>
+                    <button onclick="filterCategory('Group J')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group J</button>
+                    <button onclick="filterCategory('Group K')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group K</button>
+                    <button onclick="filterCategory('Group L')" class="category-btn px-6 py-2 rounded-full font-semibold transition bg-white text-gray-700">Group L</button>
+                </div>
+            </div>
+            <div id="tickets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </section>
+    
+
+    <!-- Payment Section -->
+    <section id="payment" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12"><h2 class="text-3xl md:text-4xl font-bold mb-4">Multiple Payment Options</h2><p class="text-gray-600 text-lg">Choose your preferred payment method</p></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg border p-6 hover:shadow-lg"><div class="bg-orange-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="bitcoin" class="w-8 h-8 text-white"></i></div><h3 class="text-xl font-bold mb-2 text-center">Bitcoin (BTC)</h3><p class="text-gray-600 text-center">Pay securely with Bitcoin</p></div>
+                <div class="bg-white rounded-lg border p-6 hover:shadow-lg"><div class="bg-green-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="wallet" class="w-8 h-8 text-white"></i></div><h3 class="text-xl font-bold mb-2 text-center">USDT (Tether)</h3><p class="text-gray-600 text-center">Pay with USDT cryptocurrency</p></div>
+                <div class="bg-white rounded-lg border p-6 hover:shadow-lg"><div class="bg-blue-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="credit-card" class="w-8 h-8 text-white"></i></div><h3 class="text-xl font-bold mb-2 text-center">PayPal</h3><p class="text-gray-600 text-center">Fast and secure PayPal payment</p></div>
+                <div class="bg-white rounded-lg border p-6 hover:shadow-lg"><div class="bg-purple-500 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="gift" class="w-8 h-8 text-white"></i></div><h3 class="text-xl font-bold mb-2 text-center">Gift Cards</h3><p class="text-gray-600 text-center">Amazon, iTunes, Google Play & more</p></div>
+            </div>
+            <div class="mt-8 bg-blue-50 border-2 border-blue-300 rounded-lg p-6"><div class="flex items-start gap-4"><div class="bg-blue-600 text-white p-3 rounded-full"><i data-lucide="info" class="w-6 h-6"></i></div><div><h3 class="text-xl font-bold text-blue-900">ℹ️ Payment & Safety Info</h3><p class="text-blue-800">This is an independent secondary marketplace. Verify seller credentials before purchase. No official payment guarantees apply.</p></div></div></div>
+            <div class="mt-6 bg-blue-50 border-2 border-blue-200 rounded-lg p-6"><div class="flex items-start gap-4"><div class="bg-blue-600 text-white p-3 rounded-full"><i data-lucide="gift" class="w-6 h-6"></i></div><div><h3 class="text-xl font-bold">Pay with Gift Cards</h3><p>Contact us via WhatsApp or Email to pay with Amazon, iTunes, Google Play cards.</p><div class="flex gap-3 mt-3"><a href="https://wa.me/12148853631" class="bg-green-600 text-white px-4 py-2 rounded">WhatsApp</a><a href="mailto:management@thefanlounge.site?subject=World Cup 2026 Ticket Inquiry" class="bg-blue-600 text-white px-4 py-2 rounded">Email</a></div></div></div></div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold">Need Help?</h2>
+            <p class="mt-4">📱 WhatsApp: +1 (214) 885-3631 &nbsp;|&nbsp; ✉️ <a href="mailto:management@thefanlounge.site?subject=World Cup 2026 Ticket Inquiry">management@thefanlounge.site</a></p>
+            <div class="mt-4 flex justify-center gap-3 flex-wrap">
+                <a href="https://wa.me/12148853631" class="bg-green-600 text-white px-5 py-3 rounded-lg font-semibold hover:bg-green-700">WhatsApp Us</a>
+                <a href="mailto:management@thefanlounge.site?subject=World Cup 2026 Ticket Inquiry" class="bg-blue-600 text-white px-5 py-3 rounded-lg font-semibold hover:bg-blue-700">Email Support</a>
+            </div>
+            <p class="mt-6 text-gray-600">Marketplace support for buyer inquiries</p>
+            <p class="mt-3 text-sm text-gray-500">For official tickets, visit the official World Cup ticketing website.</p>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h4 class="font-bold mb-4">About Us</h4>
+                    <p class="text-sm text-gray-400">Independent marketplace for World Cup 2026 tickets. We verify tickets and provide secure transactions.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Quick Links</h4>
+                    <ul class="text-sm text-gray-400 space-y-2">
+                        <li><a href="#matches" class="hover:text-white">Browse Tickets</a></li>
+                        <li><a href="#payment" class="hover:text-white">Payment Methods</a></li>
+                        <li><a href="#contact" class="hover:text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Legal</h4>
+                    <ul class="text-sm text-gray-400 space-y-2">
+                        <li><a href="#terms" onclick="openTerms(event)" class="hover:text-white">Terms of Service</a></li>
+                        <li><a href="#privacy" onclick="openPrivacy(event)" class="hover:text-white">Privacy Policy</a></li>
+                        <li><a href="#refund" onclick="openRefund(event)" class="hover:text-white">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Contact</h4>
+                        <p class="text-sm text-gray-400">📱 +1 (214) 885-3631</p>
+                    <p class="text-sm text-gray-400">✉️ <a href="mailto:management@thefanlounge.site?subject=World Cup 2026 Ticket Inquiry">management@thefanlounge.site</a></p>
+                    <div class="mt-3">
+                        <a href="https://wa.me/12148853631" class="inline-block bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 text-sm font-semibold">WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-8">
+                <p class="text-center text-sm text-gray-400">&copy; 2026 World Cup Ticket Marketplace. All rights reserved.</p>
+                <p class="text-center text-xs text-gray-500 mt-3"><strong>Disclaimer:</strong> Independent secondary marketplace. Not affiliated with FIFA, official organizers, or ticketing partners. Buyers verify ticket authenticity.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Terms Modal -->
+    <div id="terms-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-lg max-w-4xl w-full p-8 my-8">
+            <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold">Terms of Service</h2><button onclick="closeModal('terms-modal')" class="text-g
